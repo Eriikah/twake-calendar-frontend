@@ -100,3 +100,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: claude, applying the remediation of the twake-qa security review of 2026-11-28 (SEV-1, [#2241](https://github.com/linagora/twake-calendar-frontend/issues/2241)); to be confirmed in the review of the pull request.
 - Why: Twake Mail reads the ORGANIZER as a mailto URI and drops its hfields, so `ceo@company.example?x=@evil.example` is `ceo@company.example` for it, while the domain after the last `@` was `evil.example`, the domain of the sender, and the warning disappeared. Refusing such an address is simpler than reproducing the parsing of the backend. It can flag a valid address, for instance a local part quoted with `@` or `%` in it, or a double escape: the warning is then shown for a sender of the same domain, which is the safe side of the mistake. Decoding first keeps the common encoded addresses, such as plus-addressing written `%2B`, out of these false positives.
 - Scope: `common/src/utils/normalizeIdentity.ts`, event preview of `common` and `apps/public`.
+
+## 2026-12-01, [UI] A pale calendar color is darkened keeping its hue
+
+- Decision: on a light background, a calendar color with less than 3:1 contrast to the background is shown, in the calendar checkboxes and the outlined event chips, as the same hue with a saturation of at least 55 % and the lightness lowered just until it reaches 3:1, instead of its dark pair (the color darkened by 60 %). A gray stays gray, and the five default colors keep their hand-picked dark pair. Dark backgrounds are unchanged.
+- Decided by: Camille Moussu, after a user report that the shared calendars could no longer be told apart by their checkbox since [#1851](https://github.com/linagora/twake-calendar-frontend/pull/1851).
+- Why: darkening by 60 % gives about 7:1 where a UI component needs 3:1 (WCAG 1.4.11), and turns every pastel into a near-identical gray-brown. Lowering the lightness only as far as needed, with enough saturation, keeps each calendar recognizable and accessible.
+- Scope: `getBestColor` of `common`, calendar list of `apps/private`, event chips and booking link chips of `common`.
